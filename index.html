@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SILPO GG PUNCHER — ETHERA GUILD</title>
+  <style>
+    :root {
+      --bg-dark: #09070a;
+      --bg-panel: rgba(20, 15, 22, 0.92);
+      --gold-1: #fff0a6;
+      --gold-2: #e6b44c;
+      --gold-3: #9e6b1d;
+      --gold-4: #4d3006;
+      --iron-1: #5a5d66;
+      --iron-2: #2c2e33;
+      --iron-3: #141518;
+      --crimson: #b31919;
+      --crimson-glow: #ff3b3b;
+      --fel: #38e54d;
+      --text-main: #f3e8d2;
+      --text-muted: #b8a686;
+      --font-ui: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-ui);
+      background:
+        radial-gradient(circle at 50% 20%, rgba(179, 25, 25, 0.22), transparent 55%),
+        radial-gradient(circle at 50% 85%, rgba(230, 180, 76, 0.14), transparent 50%),
+        linear-gradient(180deg, #0b080c 0%, #160e12 50%, #070608 100%);
+      color: var(--text-main);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    #emberCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+      min-height: 100vh;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Header & Logo */
+    .header {
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .guild-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2a1f16, #140f0a);
+      border: 1px solid var(--gold-3);
+      box-shadow: 0 0 12px rgba(230, 180, 76, 0.25), inset 0 1px 0 rgba(255, 240, 166, 0.3);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--gold-1);
+      text-transform: uppercase;
+    }
+
+    .logo-wrap {
+      width: 100%;
+      max-width: 420px;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.85));
+    }
+
+    .slogan {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: var(--gold-2);
+      text-transform: uppercase;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+      margin-top: -2px;
+    }
+
+    /* Top controls */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .target-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--gold-3);
+      border-radius: 10px;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+      font-size: 13px;
+      min-width: 0;
+    }
+
+    .target-label {
+      color: var(--gold-2);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      flex-shrink: 0;
+    }
+
+    .target-name {
+      font-weight: 800;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-ui);
+    }
+
+    .icon-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-3);
+      background: linear-gradient(180deg, #2e251c, #17120d);
+      color: var(--gold-1);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* HP Bar */
+    .boss-hud {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 2px solid var(--gold-3);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,240,166,0.2);
+    }
+
+    .hp-bar-outer {
+      position: relative;
+      width: 100%;
+      height: 28px;
+      background: #14090b;
+      border: 2px solid #594423;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.9);
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #7a0c0c 0%, #c92020 50%, #ff5136 100%);
+      transition: width 0.08s ease-out;
+      box-shadow: 0 0 16px rgba(255, 59, 59, 0.5);
+    }
+
+    .hp-bar-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #fff;
+      text-shadow: 0 2px 4px #000, 0 0 6px #000;
+    }
+
+    /* Combo bar */
+    .combo-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .combo-badge {
+      color: var(--gold-1);
+      text-shadow: 0 0 8px rgba(230,180,76,0.6);
+      min-width: 110px;
+    }
+
+    .combo-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #1b171d;
+      border: 1px solid #3f3425;
+      overflow: hidden;
+    }
+
+    .combo-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-3), var(--gold-1));
+      transition: width 0.1s linear;
+    }
+
+    /* Arena */
+    .arena {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .orc-stage {
+      position: relative;
+      width: 280px;
+      max-width: 82vw;
+      transition: transform 0.06s ease-out;
+      filter: drop-shadow(0 18px 24px rgba(0,0,0,0.9));
+    }
+
+    .orc-stage.hit {
+      transform: scale(0.94) rotate(-2deg);
+      filter: drop-shadow(0 0 26px rgba(255, 70, 50, 0.85)) brightness(1.18);
+    }
+
+    .orc-stage.crit {
+      transform: scale(0.90) rotate(3deg);
+      filter: drop-shadow(0 0 36px rgba(255, 210, 80, 0.95)) brightness(1.32);
+    }
+
+    .hit-hint {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    /* Floating combat text */
+    .float-dmg {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 24px;
+      color: #fff;
+      text-shadow: 0 2px 6px #000, 0 0 8px rgba(0,0,0,0.9);
+      animation: floatUp 0.85s ease-out forwards;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    .float-dmg.crit {
+      font-size: 34px;
+      color: #ffe26a;
+      text-shadow: 0 2px 0 #7a1c00, 0 0 14px rgba(255, 190, 40, 0.95);
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      20% { transform: translate(-50%, -18px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -90px) scale(0.9); }
+    }
+
+    /* Stats Grid */
+    .stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .stat-card {
+      background: var(--bg-panel);
+      border: 1px solid #4e3b1f;
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255,240,166,0.12);
+    }
+
+    .stat-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+      font-weight: 700;
+    }
+
+    .stat-val {
+      margin-top: 2px;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--gold-1);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 7, 0.88);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, #1d161b 0%, #0e0a0d 100%);
+      border: 2px solid var(--gold-2);
+      border-radius: 16px;
+      padding: 22px 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 24px rgba(230,180,76,0.2);
+      text-align: center;
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold-1);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .nick-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--gold-3);
+      background: #09070a;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: var(--font-ui);
+      text-align: center;
+      outline: none;
+      margin-bottom: 14px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .nick-input:focus {
+      border-color: var(--gold-1);
+      box-shadow: 0 0 14px rgba(230,180,76,0.35);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--gold-1);
+      background: linear-gradient(180deg, #b82121 0%, #6e0e0e 100%);
+      color: #fff5d6;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(179,25,25,0.45), inset 0 1px 0 rgba(255,255,255,0.3);
+      transition: transform 0.1s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-3);
+      background: linear-gradient(180deg, #2d251e, #17130f);
+      color: var(--gold-1);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .victory-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0 16px;
+      text-align: center;
+    }
+
+    .v-stat {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid #443520;
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    .v-stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .v-stat strong {
+      font-size: 16px;
+      color: var(--gold-1);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f1912;
+      border: 1px solid var(--gold-2);
+      color: var(--gold-1);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.8);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="emberCanvas"></canvas>
+
+  <div class="app">
+    <header class="header">
+      <div class="guild-badge">⚔ ETHERA ⚔</div>
+
+      <div class="logo-wrap">
+        <svg viewBox="0 0 600 105" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" aria-label="SILPO GG PUNCHER">
+          <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fff6bd"/>
+              <stop offset="35%" stop-color="#f2c14e"/>
+              <stop offset="70%" stop-color="#b87b1e"/>
+              <stop offset="100%" stop-color="#5e3a07"/>
+            </linearGradient>
+            <linearGradient id="steelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#7c828f"/>
+              <stop offset="50%" stop-color="#353840"/>
+              <stop offset="100%" stop-color="#181a1f"/>
+            </linearGradient>
+          </defs>
+          <path d="M22,52 L55,14 L545,14 L578,52 L545,90 L55,90 Z" fill="url(#steelGrad)" stroke="url(#goldGrad)" stroke-width="5"/>
+          <path d="M35,52 L62,22 L538,22 L565,52 L538,82 L62,82 Z" fill="none" stroke="#ffdf85" stroke-width="1.2" opacity="0.45"/>
+          <text x="300" y="64" text-anchor="middle" font-family="Impact, 'Arial Black', sans-serif" font-size="44" letter-spacing="2.5" fill="url(#goldGrad)" stroke="#1b0e04" stroke-width="2.5" paint-order="stroke">SILPO GG PUNCHER</text>
+        </svg>
+      </div>
+
+      <div class="slogan">«ETHERA GUILD — ЧАС РОЗПЛАТИ!»</div>
+    </header>
+
+    <div class="top-bar">
+      <div class="target-pill">
+        <span class="target-label">ЦІЛЬ:</span>
+        <span class="target-name" id="targetDisplay" dir="auto">—</span>
+      </div>
+      <button class="icon-btn" id="changeTargetBtn" title="Змінити ціль">🎯 Змінити</button>
+      <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
+    </div>
+
+    <section class="boss-hud">
+      <div class="hp-bar-outer">
+        <div class="hp-bar-fill" id="hpFill"></div>
+        <div class="hp-bar-text" id="hpText">100 000 / 100 000 HP</div>
+      </div>
+      <div class="combo-row">
+        <div class="combo-badge" id="comboText">КОМБО: x1.0 (0)</div>
+        <div class="combo-track">
+          <div class="combo-fill" id="comboFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <main class="arena" id="arena">
+      <div class="orc-stage" id="orcStage">
+        <svg viewBox="0 0 320 340" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="orcSkin" cx="50%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#6fa842"/>
+              <stop offset="70%" stop-color="#436e24"/>
+              <stop offset="100%" stop-color="#274214"/>
+            </radialGradient>
+            <linearGradient id="armorMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#5d6370"/>
+              <stop offset="50%" stop-color="#2d3138"/>
+              <stop offset="100%" stop-color="#14161a"/>
+            </linearGradient>
+            <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffe88f"/>
+              <stop offset="50%" stop-color="#c9932c"/>
+              <stop offset="100%" stop-color="#69460b"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Shadow -->
+          <ellipse cx="160" cy="318" rx="108" ry="16" fill="#000" opacity="0.55"/>
+
+          <!-- Massive shoulders / pauldrons -->
+          <g>
+            <path d="M35,165 Q28,108 98,102 L112,175 Q68,188 35,165 Z" fill="url(#armorMetal)" stroke="url(#goldTrim)" stroke-width="4"/>
+            <path d="M285,165 Q292,108 222,102 L208,175 Q252,188 285,165 Z" fill="url(#armorMetal)" stroke="url(#goldTrim)" stroke-width="4"/>
+            <!-- Spikes -->
+            <polygon points="48,125 18,90 72,110" fill="#d8d1c2" stroke="#3b3022" stroke-width="2"/>
+            <polygon points="272,125 302,90 248,110" fill="#d8d1c2" stroke="#3b3022" stroke-width="2"/>
+            <polygon points="80,104 68,68 98,100" fill="#d8d1c2" stroke="#3b3022" stroke-width="2"/>
+            <polygon points="240,104 252,68 222,100" fill="#d8d1c2" stroke="#3b3022" stroke-width="2"/>
+          </g>
+
+          <!-- Torso / Chestplate -->
+          <path d="M78,150 L242,150 L226,288 L94,288 Z" fill="url(#armorMetal)" stroke="url(#goldTrim)" stroke-width="5"/>
+          <path d="M98,195 L222,195 L212,248 L108,248 Z" fill="#181214" stroke="url(#goldTrim)" stroke-width="3"/>
+
+          <!-- Target nickname engraved on chestplate -->
+          <text id="chestNick" x="160" y="228" text-anchor="middle" fill="#ffe28a" font-size="22" font-weight="900" font-family="Segoe UI, system-ui, Noto Sans, Apple Color Emoji, Segoe UI Emoji, sans-serif">—</text>
+
+          <!-- Belt -->
+          <rect x="92" y="268" width="136" height="22" rx="4" fill="#3a2311" stroke="url(#goldTrim)" stroke-width="3"/>
+          <polygon points="160,263 178,279 160,295 142,279" fill="url(#goldTrim)" stroke="#241404" stroke-width="2"/>
+
+          <!-- Head -->
+          <g>
+            <!-- Ears -->
+            <polygon points="96,108 68,94 94,130" fill="#3d6620" stroke="#1b2e0e" stroke-width="2"/>
+            <polygon points="224,108 252,94 226,130" fill="#3d6620" stroke="#1b2e0e" stroke-width="2"/>
+            <!-- Skull & Jaw -->
+            <path d="M98,86 Q160,40 222,86 L216,158 Q160,180 104,158 Z" fill="url(#orcSkin)" stroke="#1b2e0e" stroke-width="3.5"/>
+            <!-- Iron helm crown -->
+            <path d="M96,88 Q160,42 224,88 L216,74 Q160,26 104,74 Z" fill="url(#armorMetal)" stroke="url(#goldTrim)" stroke-width="3"/>
+            <!-- Eyes -->
+            <polygon points="118,104 148,112 120,118" fill="#ff2a2a"/>
+            <polygon points="202,104 172,112 200,118" fill="#ff2a2a"/>
+            <circle cx="132" cy="111" r="2.5" fill="#fff"/>
+            <circle cx="188" cy="111" r="2.5" fill="#fff"/>
+            <!-- Angry Brow -->
+            <path d="M114,96 L150,108 M206,96 L170,108" stroke="#1b2e0e" stroke-width="5" stroke-linecap="round"/>
+            <!-- Nose -->
+            <path d="M150,124 L160,114 L170,124 Z" fill="#2c4a16"/>
+            <!-- Mouth & Tusks -->
+            <path d="M126,144 Q160,136 194,144 L188,162 Q160,154 132,162 Z" fill="#1b0d0d"/>
+            <polygon points="130,156 122,126 142,148" fill="#f5ebd6" stroke="#4a3f2d" stroke-width="1.5"/>
+            <polygon points="190,156 198,126 178,148" fill="#f5ebd6" stroke="#4a3f2d" stroke-width="1.5"/>
+          </g>
+
+          <!-- Damage cracks overlay -->
+          <g id="cracks" stroke="#110909" stroke-width="3" fill="none" stroke-linecap="round" opacity="0">
+            <path d="M115,160 L132,182 L120,202"/>
+            <path d="M204,165 L186,184 L198,200"/>
+            <path d="M158,64 L166,86 L150,102"/>
+          </g>
+        </svg>
+      </div>
+      <div class="hit-hint">ТИСНИ НА ОРКА, ЩОБ БИТИ!</div>
+    </main>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Удари</div>
+        <div class="stat-val" id="statHits">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Крити</div>
+        <div class="stat-val" id="statCrits">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">DPS</div>
+        <div class="stat-val" id="statDps">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Урон</div>
+        <div class="stat-val" id="statDmg">0</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Target selection modal -->
+  <div class="modal-backdrop" id="startModal">
+    <div class="modal">
+      <h2>🎯 ОБЕРИ ЦІЛЬ</h2>
+      <p>Введи нік рейдера гільдії <strong>ETHERA</strong> будь-якою мовою (підтримуються кирилиця, латиниця, символи та емодзі).</p>
+      <input type="text" id="nickInput" class="nick-input" maxlength="30" dir="auto" placeholder="Наприклад: Thrall, Олександр, 🔥" autocomplete="off" />
+      <button class="btn-primary" id="startBtn">ПОЧАТИ ПОБИТТЯ</button>
+    </div>
+  </div>
+
+  <!-- Victory modal -->
+  <div class="modal-backdrop hidden" id="victoryModal">
+    <div class="modal">
+      <h2>⚔ ПЕРЕМОГА! ⚔</h2>
+      <p id="victorySub"></p>
+      <div class="victory-stats">
+        <div class="v-stat"><span>Час</span><strong id="vTime">0.0 с</strong></div>
+        <div class="v-stat"><span>Середній DPS</span><strong id="vDps">0</strong></div>
+        <div class="v-stat"><span>Всього ударів</span><strong id="vHits">0</strong></div>
+        <div class="v-stat"><span>Критикалів</span><strong id="vCrits">0</strong></div>
+      </div>
+      <button class="btn-primary" id="discordBtn">📋 Поділитися в Discord</button>
+      <div class="btn-row">
+        <button class="btn-secondary" id="retryBtn">🔄 Бити знову</button>
+        <button class="btn-secondary" id="newTargetBtn">🎯 Змінити ціль</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Скопійовано для Discord!</div>
+
+  <script>
+    (() => {
+      const MAX_HP = 100000;
+      const STORAGE_KEY = 'silpo_gg_target_nick';
+
+      let targetNick = '';
+      let hp = MAX_HP;
+      let totalDmg = 0;
+      let hits = 0;
+      let crits = 0;
+      let combo = 0;
+      let comboTimer = null;
+      let startTime = null;
+      let finished = false;
+      let soundOn = true;
+      let audioCtx = null;
+
+      const el = (id) => document.getElementById(id);
+      const targetDisplay = el('targetDisplay');
+      const chestNick = el('chestNick');
+      const hpFill = el('hpFill');
+      const hpText = el('hpText');
+      const comboText = el('comboText');
+      const comboFill = el('comboFill');
+      const arena = el('arena');
+      const orcStage = el('orcStage');
+      const cracks = el('cracks');
+      const statHits = el('statHits');
+      const statCrits = el('statCrits');
+      const statDps = el('statDps');
+      const statDmg = el('statDmg');
+      const startModal = el('startModal');
+      const victoryModal = el('victoryModal');
+      const nickInput = el('nickInput');
+      const toast = el('toast');
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function playSound(type) {
+        if (!soundOn) return;
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'hit') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(140 + Math.random() * 40, now);
+          osc.frequency.exponentialRampToValueAtTime(45, now + 0.09);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'crit') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.18);
+          gain.gain.setValueAtTime(0.32, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        } else if (type === 'win') {
+          [261.6, 329.6, 392.0, 523.2].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            const t = now + i * 0.1;
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.2, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            o.start(t);
+            o.stop(t + 0.46);
+          });
+        }
+      }
+
+      function setTargetNick(nick) {
+        const cleaned = (nick || '').trim() || 'SILPO';
+        targetNick = cleaned;
+        try { localStorage.setItem(STORAGE_KEY, cleaned); } catch (e) {}
+        targetDisplay.textContent = cleaned;
+
+        // Safe Unicode length handling & dynamic chestplate font fitting
+        const chars = Array.from(cleaned);
+        let fontSize = 22;
+        if (chars.length > 18) fontSize = 11;
+        else if (chars.length > 13) fontSize = 13;
+        else if (chars.length > 9) fontSize = 16;
+        else if (chars.length > 6) fontSize = 19;
+
+        chestNick.setAttribute('font-size', fontSize);
+        chestNick.textContent = cleaned;
+        chestNick.setAttribute('textLength', chars.length > 10 ? '106' : '');
+        if (chars.length <= 10) chestNick.removeAttribute('textLength');
+      }
+
+      function fmt(n) {
+        return Math.round(n).toLocaleString('uk-UA');
+      }
+
+      function getMultiplier() {
+        return 1 + Math.min(combo, 50) * 0.04;
+      }
+
+      function updateHUD() {
+        const pct = Math.max(0, (hp / MAX_HP) * 100);
+        hpFill.style.width = pct + '%';
+        hpText.textContent = `${fmt(hp)} / ${fmt(MAX_HP)} HP`;
+
+        const mult = getMultiplier();
+        comboText.textContent = `КОМБО: x${mult.toFixed(1)} (${combo})`;
+        comboFill.style.width = Math.min(100, combo * 2) + '%';
+
+        statHits.textContent = fmt(hits);
+        statCrits.textContent = fmt(crits);
+        statDmg.textContent = fmt(totalDmg);
+
+        if (startTime) {
+          const sec = Math.max(0.2, (performance.now() - startTime) / 1000);
+          statDps.textContent = fmt(totalDmg / sec);
+        } else {
+          statDps.textContent = '0';
+        }
+
+        if (pct < 35) cracks.setAttribute('opacity', '1');
+        else if (pct < 70) cracks.setAttribute('opacity', '0.55');
+        else cracks.setAttribute('opacity', '0');
+      }
+
+      function spawnFloat(x, y, text, isCrit) {
+        const rect = arena.getBoundingClientRect();
+        const node = document.createElement('div');
+        node.className = 'float-dmg' + (isCrit ? ' crit' : '');
+        node.textContent = isCrit ? `CRIT! ${text}` : text;
+        node.style.left = (x - rect.left + (Math.random() * 28 - 14)) + 'px';
+        node.style.top = (y - rect.top - 10) + 'px';
+        arena.appendChild(node);
+        setTimeout(() => node.remove(), 860);
+      }
+
+      function resetBattle() {
+        hp = MAX_HP;
+        totalDmg = 0;
+        hits = 0;
+        crits = 0;
+        combo = 0;
+        startTime = null;
+        finished = false;
+        clearTimeout(comboTimer);
+        victoryModal.classList.add('hidden');
+        updateHUD();
+      }
+
+      function hitOrc(clientX, clientY) {
+        if (finished || !startModal.classList.contains('hidden')) return;
+        if (!startTime) startTime = performance.now();
+
+        combo += 1;
+        clearTimeout(comboTimer);
+        comboTimer = setTimeout(() => {
+          combo = 0;
+          updateHUD();
+        }, 1600);
+
+        const isCrit = Math.random() < 0.22;
+        const base = 750 + Math.random() * 550;
+        let dmg = Math.round(base * getMultiplier() * (isCrit ? 2.4 : 1));
+        if (dmg > hp) dmg = hp;
+
+        hp -= dmg;
+        totalDmg += dmg;
+        hits += 1;
+        if (isCrit) crits += 1;
+
+        playSound(isCrit ? 'crit' : 'hit');
+        orcStage.classList.remove('hit', 'crit');
+        void orcStage.offsetWidth;
+        orcStage.classList.add(isCrit ? 'crit' : 'hit');
+        setTimeout(() => orcStage.classList.remove('hit', 'crit'), 90);
+
+        spawnFloat(clientX, clientY, `-${fmt(dmg)}`, isCrit);
+        updateHUD();
+
+        if (hp <= 0) {
+          finished = true;
+          const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+          const dps = Math.round(totalDmg / Math.max(0.2, parseFloat(elapsed)));
+
+          el('vTime').textContent = `${elapsed} с`;
+          el('vDps').textContent = fmt(dps);
+          el('vHits').textContent = fmt(hits);
+          el('vCrits').textContent = fmt(crits);
+
+          const sub = el('victorySub');
+          sub.textContent = '';
+          const strong = document.createElement('strong');
+          strong.textContent = targetNick;
+          strong.style.color = '#ffe28a';
+          sub.appendChild(strong);
+          sub.appendChild(document.createTextNode(' ПОВЕРЖЕНИЙ! Час розплати настав.'));
+
+          playSound('win');
+          victoryModal.classList.remove('hidden');
+        }
+      }
+
+      arena.addEventListener('pointerdown', (e) => {
+        hitOrc(e.clientX, e.clientY);
+      });
+
+      el('startBtn').addEventListener('click', () => {
+        setTargetNick(nickInput.value);
+        startModal.classList.add('hidden');
+        resetBattle();
+      });
+
+      nickInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') el('startBtn').click();
+      });
+
+      el('changeTargetBtn').addEventListener('click', () => {
+        nickInput.value = targetNick;
+        startModal.classList.remove('hidden');
+        setTimeout(() => nickInput.focus(), 60);
+      });
+
+      el('newTargetBtn').addEventListener('click', () => {
+        victoryModal.classList.add('hidden');
+        nickInput.value = targetNick;
+        startModal.classList.remove('hidden');
+        setTimeout(() => nickInput.focus(), 60);
+      });
+
+      el('retryBtn').addEventListener('click', resetBattle);
+
+      el('soundBtn').addEventListener('click', () => {
+        soundOn = !soundOn;
+        el('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+      });
+
+      el('discordBtn').addEventListener('click', () => {
+        const elapsed = el('vTime').textContent;
+        const dps = el('vDps').textContent;
+        const report =
+`⚔️ **SILPO GG PUNCHER — ETHERA GUILD** ⚔️
+🎯 Ціль: **${targetNick}** ПОВЕРЖЕНИЙ!
+⏱️ Час: **${elapsed}** | DPS: **${dps}**
+👊 Ударів: **${fmt(hits)}** | Критикалів: **${fmt(crits)}**
+🔥 *ETHERA GUILD — ЧАС РОЗПЛАТИ!*`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(report).then(() => {
+            showToast('Результат скопійовано для Discord!');
+          }).catch(() => showToast('Не вдалося скопіювати'));
+        } else {
+          showToast('Скопійовано для Discord!');
+        }
+      });
+
+      // Restore saved nick
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) nickInput.value = saved;
+      } catch (e) {}
+
+      // Ember background animation
+      const canvas = el('emberCanvas');
+      const ctx = canvas.getContext('2d');
+      let W, H, embers = [];
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      for (let i = 0; i < 42; i++) {
+        embers.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 2.2 + 0.6,
+          vy: -(Math.random() * 0.7 + 0.25),
+          vx: (Math.random() - 0.5) * 0.35,
+          a: Math.random() * 0.6 + 0.2
+        });
+      }
+      function loop() {
+        ctx.clearRect(0, 0, W, H);
+        for (const p of embers) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 175, 65, ${p.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+  </script>
+</body>
+</html>
